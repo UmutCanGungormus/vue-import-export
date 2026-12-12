@@ -1,6 +1,14 @@
 <template>
   <div class="mt-5 rounded-xl border border-gray-200 bg-gray-50/60 p-3" data-testid="unmapped-columns">
-    <template v-if="headers.length">
+    <p v-if="noFileHeaders" class="text-xs font-medium text-red-600" data-testid="no-file-headers">
+      {{
+        t('noHeadersFound', {
+          default: 'No column headers were found in the file. Make sure the first row holds the headers.',
+        })
+      }}
+    </p>
+
+    <template v-else-if="headers.length">
       <div class="flex items-center justify-between gap-2">
         <p class="text-xs font-semibold text-[#364152]">
           {{ t('unmappedColumnsTitle', { default: 'Unmapped file columns' }) }}
@@ -43,6 +51,12 @@ import { useTranslate } from '../../adapters.js'
 defineProps<{
   /** File headers no field is mapped to. */
   headers: string[]
+  /**
+   * The file yielded no usable header at all. An empty `headers` list then does
+   * not mean everything was mapped — nothing could be read — so the panel says so
+   * instead of reporting success.
+   */
+  noFileHeaders?: boolean
 }>()
 
 const t = useTranslate()
