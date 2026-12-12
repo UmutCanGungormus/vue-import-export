@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **No more "every column is mapped" for a file with no readable headers.** When the file yields no
+  usable header (blank first row, or cells the backend reader could not read), the unmapped-columns
+  panel used to report success because its leftover list was empty. It now shows `noHeadersFound`,
+  the footer shows `noHeadersFoundShort`, and *Start import* stays disabled — even for models with no
+  required field. New host i18n keys: `noHeadersFound`, `noHeadersFoundShort`.
+
 ## [1.2.0] - 2026-11-21
 
 ### Added

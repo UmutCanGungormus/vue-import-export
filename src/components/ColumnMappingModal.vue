@@ -217,12 +217,16 @@
                 </tbody>
               </table>
 
-              <UnmappedColumnsPanel :headers="unmappedHeaders" />
+              <UnmappedColumnsPanel :headers="unmappedHeaders" :no-file-headers="!hasFileHeaders" />
             </div>
 
             <!-- Footer -->
             <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50/50">
-              <p v-if="!allRequiredMapped" class="text-xs text-red-500 flex items-center gap-1">
+              <p v-if="!hasFileHeaders" class="text-xs text-red-500 flex items-center gap-1" data-testid="no-headers-footer">
+                <ExclamationCircleIcon class="w-4 h-4 flex-shrink-0" />
+                {{ t('noHeadersFoundShort', { default: 'No column headers found in the file.' }) }}
+              </p>
+              <p v-else-if="!allRequiredMapped" class="text-xs text-red-500 flex items-center gap-1">
                 <ExclamationCircleIcon class="w-4 h-4 flex-shrink-0" />
                 {{ t('allRequiredFieldsMustBeMapped', { default: 'All required fields must be mapped.' }) }}
                 <button
@@ -249,8 +253,8 @@
                 <button
                   type="button"
                   class="vie-btn vie-btn--primary vie-btn--md"
-                  :class="{ 'vie-btn--disabled': !allRequiredMapped || loading, 'vie-btn--loading': loading }"
-                  :disabled="!allRequiredMapped || loading"
+                  :class="{ 'vie-btn--disabled': !canStart || loading, 'vie-btn--loading': loading }"
+                  :disabled="!canStart || loading"
                   @click="handleStartImport"
                 >
                   <span v-if="loading" class="vie-btn-spinner" aria-hidden="true">
@@ -393,6 +397,18 @@ const catalogue = computed<APIImportField[]>(() => {
       group_field: null,
     }))
 })
+
+/**
+ * Whether the file yielded at least one usable header.
+ *
+ * A file whose header row could not be read (blank first row, or cells the
+ * backend reader did not understand) leaves nothing to map; importing it would
+ * only create empty rows, so the import stays closed and the user is told why.
+ */
+const hasFileHeaders = computed(() => headerOptions.value.length > 0)
+
+/** The import can start: the file has headers and every required field has one. */
+const canStart = computed(() => hasFileHeaders.value && allRequiredMapped.value)
 
 /** The "header moved" notice, with its placeholders filled in. */
 const moveNotice = computed(() => {
